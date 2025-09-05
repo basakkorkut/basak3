@@ -1,0 +1,67 @@
+text,label,source_file,page,label_source,conf
+"4.6  Gebelik ve laktasyon 
+Genel tavsiye 
+Gebelik kategorisi: C 
+Çocuk doğurma potansiyeli bulunan kadınlar/Doğum kontrolü (Kontrasepsiyon) 
+Hipertonik dekstroz çözeltilerinin gebe kadınlarda kullanımına ilişkin yeterli veri mevcut 
+değildir.",no_info,ilacA.pdf,3,rule,0.50
+"4 / 9 
+ 
+Hayvanlar üzerinde yapılan çalışmalar, gebelik / ve-veya / embriyonal / fetal gelişim / ve- 
+veya / doğum / ve-veya / doğum sonrası gelişim üzerindeki etkiler bakımından yetersizdir 
+(Bkz.",no_info,ilacA.pdf,4,rule,0.50
+"%30 DEKSTROZ BİOSEL SUDAKİ HİPERTONİK SOLÜSYONU yaşamsal önemi olan 
+durumlar için gerekli olmadıkça gebelik döneminde kullanılmamalıdır.",avoid,ilacA.pdf,4,rule,0.70
+"Gebelik dönemi 
+Hayvanlar üzerinde yapılan araştırmalar, gebelik / ve-veya / embriyonal / fetal gelişim / ve-veya / 
+doğum / ve-veya / doğum sonrası gelişim üzerindeki etkiler bakımından yetersizdir (Bkz.",no_info,ilacA.pdf,4,rule,0.50
+"Laktasyon dönemi 
+Dekstroz   çözeltilerinin   intravenöz   infüzyonunun   emzirme   döneminde   uygulanmasının 
+bebekler üzerine bilinen bir advers etkisi yoktur.",no_info,ilacA.pdf,4,rule,0.50
+"Gebelik ve laktasyon 
+ 
+Genel tavsiye 
+ 
+Gebelik kategorisi: C 
+Mannitolün gebe kadınlarda kullanımına ilişkin yeterli veri mevcut değildir.",no_info,ilacB.pdf,7,rule,0.50
+"Gebelik dönemi 
+ 
+Hayvanlar üzerinde yapılan çalışmalar, gebelik /ve-veya/ embriyonal/fetal gelişim/ve-
+veya/doğum/ve-veya/doğum 
+sonrası 
+gelişim 
+üzerindeki 
+etkiler 
+bakımından 
+yetersizdir.(Bkz.bölüm5.3) İnsanlara yönelik potansiyel risk bilinmemektedir.",no_info,ilacB.pdf,7,rule,0.50
+"Hayvanlarda üreme toksikolojisi çalışmalarında test edilmemiştir, bu yüzden 
+hamilelik sırasında açık ve kesin gereksinim varsa kullanılmalıdır.",no_info,ilacB.pdf,7,rule,0.50
+"Laktasyon dönemi 
+ 
+Bu ilacın anne sütüne geçip geçmediği bilinmemektedir.",no_info,ilacB.pdf,7,rule,0.50
+• 5-FROTU gebelik ve emzirme döneminde kesinlikle kullanılmamalıdır.,avoid,ilacC.pdf,3,rule,0.70
+"Gebelik ve laktasyon  
+Genel tavsiye  
+Gebelik kategorisi: D  
+ 
+Çocuk doğurma potansiyeli bulunan kadınlar / Doğum kontrolü (Kontrasepsiyon)  
+Çocuk doğurma potansiyeli olan kadınlar gebe kalmaktan kaçınmalı ve fluorourasil tedavisi 
+sırasında ve sonrasında 6 aya kadar etkili bir doğum kontrol yöntemi kullanmalıdır (bkz.",no_info,ilacC.pdf,7,rule,0.50
+"Gebelik dönemi  
+Gebe kadınlarda yeterli ve iyi kontrollü bir çalışma yoktur, ancak fetüs kusurları ve düşükler 
+bildirilmiştir.",no_info,ilacC.pdf,7,rule,0.50
+"5-Fluorourasilin gebelik ve/veya fetus/yeni doğan üzerinde zararlı farmakolojik etkileri 
+bulunmaktadır.",no_info,ilacC.pdf,7,rule,0.50
+5-FROTU gebelik döneminde kullanılmamalıdır.,avoid,ilacC.pdf,7,rule,0.70
+"5-Fluorourasil, hamilelik sırasında kullanılırsa veya hasta ilacı alırken hamile kalırsa, hastaya fetüs 
+üzerine olan potansiyel zararları hakkında tam olarak bilgi verilmeli ve genetik danışmanlık 
+önerilmelidir.",no_info,ilacC.pdf,7,rule,0.50
+"Fluorourasil hamilelik sırasında sadece potansiyel yararları fetüs üzerine olan potansiyel 
+risklerinden fazla ise kullanılmalıdır.",no_info,ilacC.pdf,7,rule,0.50
+"Hamilelik sırasında, özellikle gebeliğin ilk üç ayında 5-Fluorourasil kullanımı sakıncalıdır.",no_info,ilacC.pdf,7,rule,0.50
+"8 / 14 
+Laktasyon dönemi  
+5-Fluorourasilin anne sütüne geçip geçmediği bilinmemektedir.",no_info,ilacC.pdf,8,rule,0.50
+"5-FROTU laktasyon döneminde 
+kontrendikedir (bkz.",contraindicated,ilacC.pdf,8,rule,0.80
+• Hamile olan hastane personeli kemoterapötik ilaçlara dokunmamalıdır.,no_info,ilacC.pdf,13,rule,0.50

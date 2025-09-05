@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Prospektüs Chat (Hamilelik MVP)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { font-family: ui-sans-serif, system-ui; }
+    body { background:#f7f7f7; margin:0; padding:24px; }
+    .container { max-width: 900px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background:#fff; border-radius:16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding:16px; }
+    .row { display:flex; gap:12px; align-items:center; }
+    .btn { background:#111; color:#fff; border:0; padding:10px 16px; border-radius:12px; cursor:pointer; }
+    .btn[disabled]{ opacity:.6; cursor:not-allowed; }
+    .messages { height: 380px; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:12px; background:#fafafa; }
+    .bubble { display:inline-block; padding:8px 12px; border-radius:14px; margin:6px 0; max-width: 100%; white-space: pre-wrap; }
+    .user   { background:#dbeafe; float:right; clear:both; }
+    .bot    { background:#eee; float:left;  clear:both; }
+    .hint { color:#777; font-size:.9em; }
+    .docitem{ display:flex; gap:8px; align-items:center; font-size:.95em; }
+    .muted { color:#666; font-size:.85em; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Prospektüs Chat (Hamilelik MVP)</h1>
+  <div class="card">
+    <div class="row">
+      <input id="file" type="file" multiple accept="application/pdf" />
+      <button id="btnUpload" class="btn">Kaydet (PDF yükle)</button>
+      <span id="uploadInfo" class="muted"></span>
+    </div>
+  </div>
+
+  <div class="card" id="docCard">
+    <div style="font-weight:600;margin-bottom:8px;">Dokümanlar</div>
+    <div id="docList" style="display:grid; gap:8px; max-height:200px; overflow:auto;"></div>
+    <div class="row" style="margin-top:8px;">
+      <button id="btnCompare" class="btn">Seçilenleri Karşılaştır</button>
+      <span class="muted">En az 2 doküman seç.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="messages" id="messages"></div>
+    <div class="row" style="margin-top:10px;">
+      <input id="input" placeholder="Örn. 3. trimesterde hamileyim" style="flex:1; padding:10px 12px; border:1px solid #ddd; border-radius:12px;" />
+      <button id="btnSend" class="btn">Gönder</button>
+    </div>
+    <div class="hint" style="margin-top:6px;">Önce PDF’leri yükle ve listeden bir doküman seç.</div>
+  </div>
+</div>
+
+<script>
+// ====== Ayarlar ======
+const API = "http://127.0.0.1:8000"; // backend burada çalışıyor
+
+// ====== Yardımcılar ======
+const $ = (id) => document.getElementById(id);
+function bubble(role, text){
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (role === 'user' ? 'user' : 'bot');
+  div.textContent = text;
+  $('messages').appendChild(div);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+function setLoading(on){
+  $('btnUpload').disabled = on;
+  $('btnSend').disabled = on;
+}
+
+// ====== Doküman listesi ======
+let docs = [];
+let selectedDocId = "";
+let compareSet = new Set();
+
+async function refreshList(){
+  const r = await fetch(`${API}/list`);
+  const j = await r.json();
+  docs = j.items || [];
+  const list = $('docList'); list.innerHTML = '';
+  docs.forEach(d => {
+    const label = document.createElement('label');
+    label.className = 'docitem';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'doc';
+    radio.checked = (!selectedDocId && docs.length>0 && d === docs[0]) || selectedDocId === d.doc_id;
+    radio.onchange = () => { selectedDocId = d.doc_id; };
+    if (radio.checked) selectedDocId = d.doc_id;
+
+    const name = document.createElement('span'); name.textContent = d.name ? `${d.name} (${d.filename})` : d.filename;
+    const cnt  = document.createElement('span'); cnt.textContent = `• ${d.sent_count} cümle`; cnt.className='muted';
+
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.style.marginLeft = '8px';
+    chk.onchange = () => { if(chk.checked){ compareSet.add(d.doc_id);} else { compareSet.delete(d.doc_id);} };
+
+    const btnIng = document.createElement('button');
+    btnIng.textContent = 'İçerik';
+    btnIng.className = 'btn';
+    btnIng.style.padding = '6px 10px';
+    btnIng.onclick = async (e) => {
+      e.preventDefault();
+      try{
+        const r = await fetch(`${API}/doc/${d.doc_id}/ingredients`);
+        const j = await r.json();
+        const ings = (j.ingredients||[]).join(', ') || '(bulunamadı)';
+        bubble('bot', `Doküman: ${d.filename}\nİçerikler: ${ings}`);
+      }catch(err){ bubble('bot', 'İçerikler alınamadı'); }
+    };
+
+    label.appendChild(radio); label.appendChild(name); label.appendChild(cnt); label.appendChild(chk); label.appendChild(btnIng);
+    list.appendChild(label);
+  });
+}
+
+// ====== Yükleme ======
+$('btnUpload').onclick = async () => {
+  const files = $('file').files;
+  if(!files || !files.length){ alert('PDF seç'); return; }
+  setLoading(true);
+  try{
+    let ok = 0;
+    for(const f of files){
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch(`${API}/upload`, { method:'POST', body: fd });
+      const j = await r.json();
+      if(j.doc_id) ok++;
+    }
+    $('uploadInfo').textContent = `${ok} dosya yüklendi`;
+    await refreshList();
+  }catch(e){
+    console.error(e);
+    alert('Yükleme başarısız');
+  }finally{
+    setLoading(false);
+  }
+};
+
+// ====== Mesaj Gönder ======
+$('btnSend').onclick = async () => {
+  const text = $('input').value.trim();
+  if(!text) return;
+  if(!selectedDocId){ alert('Lütfen listeden bir doküman seç'); return; }
+
+  bubble('user', text);
+  $('input').value = '';
+  setLoading(true);
+  try{
+    const r = await fetch(`${API}/analyze`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ doc_id: selectedDocId, user_text: text })
+    });
+    const j = await r.json();
+    if(j.result){
+      const { decision, reasons, disclaimer } = j.result;
+      const doc = docs.find(d=>d.doc_id===selectedDocId);
+      let reply = `Karar: ${(decision||'').toUpperCase()}\nDoküman: ${doc?doc.filename:'seçili doküman'}\n`;
+      if(reasons && reasons.length){
+        reply += `\nDayanak:\n` + reasons.map(r => `- (Sayfa ${r.page}) [${r.label}] T${r.trimester || '-'}: ${r.text}`).join('\n');
+      }
+      reply += `\n\nNot: ${disclaimer}`;
+      bubble('bot', reply);
+    }else if(j.error){
+      bubble('bot', 'Hata: ' + j.error);
+    }else{
+      bubble('bot', 'Beklenmeyen cevap.');
+    }
+  }catch(e){
+    console.error(e);
+    bubble('bot', 'Sunucu hatası.');
+  }finally{
+    setLoading(false);
+  }
+};
+
+// ====== Karşılaştır ======
+$('btnCompare').onclick = async () => {
+  const ids = Array.from(compareSet);
+  if(ids.length < 2){ alert('En az iki doküman seçin'); return; }
+  setLoading(true);
+  try{
+    const r = await fetch(`${API}/compare`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ doc_ids: ids })
+    });
+    const j = await r.json();
+    if(j.error){ bubble('bot', 'Hata: ' + j.error); }
+    else{
+      let reply = `Karşılaştırma sonucu: ${(j.result||'no_info').toUpperCase()}\n`;
+      if(j.evidence && j.evidence.length){
+        reply += `\nKanıt:\n` + j.evidence.map(e => `- (Doc ${e.from} -> ${e.against}) [${e.label}] Sayfa ${e.page}: ${e.text}`).join('\n');
+      }else{
+        reply += `\nSeçili PDF'lerde etkileşim kanıtı bulunamadı.`;
+      }
+      bubble('bot', reply);
+    }
+  }catch(e){ bubble('bot', 'Sunucu hatası.'); }
+  finally{ setLoading(false); }
+};
+
+// sayfa açıldığında listeyi çek
+refreshList();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+pymupdf==1.24.9
+scikit-learn==1.5.1
+regex==2024.7.24
+pydantic==2.8.2
+fastapi==0.112.0
+uvicorn==0.30.3
+python-multipart==0.0.9
+sentence-transformers==2.6.1
+joblib==1.4.2
